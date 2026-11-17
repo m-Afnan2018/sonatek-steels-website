@@ -25,6 +25,8 @@ export default function BlogsPage() {
     const [pages, setPages]           = useState(1);
     const [page, setPage]             = useState(1);
     const [search, setSearch]         = useState('');
+    const [status, setStatus]         = useState('');
+    const [now, setNow]               = useState(0); // captured per fetch, for "Scheduled" vs "Published"
     const [deletingId, setDeletingId] = useState<string | null>(null);
 
     const fetchData = useCallback(async () => {
@@ -32,12 +34,14 @@ export default function BlogsPage() {
         try {
             const params = new URLSearchParams({ page: String(page), limit: '15' });
             if (search) params.set('search', search);
+            if (status) params.set('status', status);
             const res = await adminApi.get(`/blogs/admin/all?${params}`);
+            setNow(Date.now());
             setBlogs(res.data.blogs);
             setTotal(res.data.total);
             setPages(res.data.pages);
         } finally { setLoading(false); }
-    }, [page, search]);
+    }, [page, search, status]);
 
     useEffect(() => { fetchData(); }, [fetchData]);
 
@@ -64,6 +68,13 @@ export default function BlogsPage() {
                     <input type="text" className={styles.searchInput} placeholder="Search by title, author, slug…"
                         value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
                 </div>
+                <select className={styles.statusSelect} value={status} aria-label="Filter by status"
+                    onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
+                    <option value="">All statuses</option>
+                    <option value="published">Published</option>
+                    <option value="scheduled">Scheduled</option>
+                    <option value="draft">Draft</option>
+                </select>
             </div>
 
             <div className={styles.tableWrap}>
@@ -84,8 +95,13 @@ export default function BlogsPage() {
                                 const img = b.coverImage
                                     ? (b.coverImage.startsWith('http') ? b.coverImage : `${API_URL}${b.coverImage}`)
                                     : null;
+                                const scheduled = b.isPublished && !!b.publishedAt
+                                    && new Date(b.publishedAt).getTime() > now;
                                 const date = new Date(b.publishedAt ?? b.createdAt)
                                     .toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+                                const time = scheduled
+                                    ? new Date(b.publishedAt!).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+                                    : null;
                                 return (
                                     <tr key={b._id} className={styles.row}>
                                         <td>{img
@@ -97,13 +113,13 @@ export default function BlogsPage() {
                                         <td className={styles.slugCell}>{b.slug}</td>
                                         <td>
                                             <div className={styles.badges}>
-                                                <span className={b.isPublished ? styles.badgePublished : styles.badgeDraft}>
-                                                    {b.isPublished ? 'Published' : 'Draft'}
+                                                <span className={scheduled ? styles.badgeScheduled : b.isPublished ? styles.badgePublished : styles.badgeDraft}>
+                                                    {scheduled ? 'Scheduled' : b.isPublished ? 'Published' : 'Draft'}
                                                 </span>
                                                 {b.isFeatured && <span className={styles.badgeFeatured}>Featured</span>}
                                             </div>
                                         </td>
-                                        <td>{date}</td>
+                                        <td>{date}{time && <div className={styles.scheduleTime}>{time}</div>}</td>
                                         <td>
                                             <div className={styles.rowActions}>
                                                 <Link href={`/admin/blogs/${b._id}`} className={styles.editBtn}><IconEdit /> Edit</Link>

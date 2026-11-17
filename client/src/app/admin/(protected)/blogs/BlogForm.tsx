@@ -16,6 +16,24 @@ export interface BlogData {
     author: string; readTime: number;
     isFeatured: boolean; isPublished: boolean;
     coverImage?: string; tags: string[];
+    publishedAt?: string;
+}
+
+type PublishMode = 'draft' | 'now' | 'schedule';
+
+// <input type="datetime-local"> works in the browser's local time without a
+// timezone suffix; these convert to/from the ISO strings the API stores.
+function toLocalInput(iso?: string) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function formatWhen(local: string) {
+    return new Date(local).toLocaleString('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+    });
 }
 
 function slugify(s: string) {
@@ -46,6 +64,14 @@ export default function BlogForm({ initial }: { initial?: Partial<BlogData> }) {
         tags:        initial?.tags        ?? [],
     });
 
+    // Lazy initializers: computed once on mount, not on every render.
+    const [mode, setMode] = useState<PublishMode>(() => {
+        if (!initial?.isPublished) return 'draft';
+        return initial.publishedAt && new Date(initial.publishedAt).getTime() > Date.now() ? 'schedule' : 'now';
+    });
+    const [scheduleAt, setScheduleAt] = useState(() => (mode === 'schedule' ? toLocalInput(initial?.publishedAt) : ''));
+    const [minSchedule] = useState(() => toLocalInput(new Date().toISOString()));
+
     // Tracks whether the user has manually edited the Slug field directly —
     // until then, it auto-derives from the Title field on every keystroke.
     // (Using `!!form.slug` instead would freeze auto-generation after the
@@ -71,6 +97,13 @@ export default function BlogForm({ initial }: { initial?: Partial<BlogData> }) {
         if (!form.title.trim()) { setError('Title is required.'); return; }
         if (!form.slug.trim())  { setError('Slug is required.');  return; }
         const slug = slugify(form.slug);
+        if (mode === 'schedule') {
+            if (!scheduleAt) { setError('Pick a date and time to schedule this post.'); return; }
+            if (new Date(scheduleAt).getTime() <= Date.now()) {
+                setError('Scheduled time must be in the future. Choose "Publish now" to publish immediately.');
+                return;
+            }
+        }
         setSaving(true); setError(''); setSuccess('');
         try {
             const fd = new FormData();
@@ -81,17 +114,18 @@ export default function BlogForm({ initial }: { initial?: Partial<BlogData> }) {
             fd.append('author',      form.author);
             fd.append('readTime',    String(form.readTime));
             fd.append('isFeatured',  String(form.isFeatured));
-            fd.append('isPublished', String(form.isPublished));
+            fd.append('isPublished', String(mode !== 'draft'));
+            if (mode === 'schedule') fd.append('publishedAt', new Date(scheduleAt).toISOString());
             fd.append('tags',        JSON.stringify(form.tags));
             if (form.coverImage !== undefined) fd.append('coverImage', form.coverImage);
 
             const cfg = { headers: { 'Content-Type': 'multipart/form-data' } };
             if (isEdit) {
                 await adminApi.put(`/blogs/${initial!._id}`, fd, cfg);
-                setSuccess('Post updated successfully.');
+                setSuccess(mode === 'schedule' ? `Post scheduled for ${formatWhen(scheduleAt)}.` : 'Post updated successfully.');
             } else {
                 await adminApi.post('/blogs', fd, cfg);
-                setSuccess('Post created. Redirecting…');
+                setSuccess(mode === 'schedule' ? `Post scheduled for ${formatWhen(scheduleAt)}. Redirecting…` : 'Post created. Redirecting…');
                 setTimeout(() => router.push('/admin/blogs'), 1200);
             }
         } catch (e: unknown) {
@@ -194,34 +228,50 @@ export default function BlogForm({ initial }: { initial?: Partial<BlogData> }) {
                 }
             </div>
 
-            {/* Visibility */}
+            {/* Visibility & scheduling */}
             <div className={styles.section}>
                 <div className={styles.sectionTitle}>Visibility</div>
-                <div className={styles.grid2}>
-                    <div className={styles.formGroup}>
-                        <div className={styles.toggleRow}>
-                            <input type="checkbox" id="isPublished" checked={form.isPublished}
-                                onChange={(e) => setForm((p) => ({ ...p, isPublished: e.target.checked }))} />
-                            <label htmlFor="isPublished" className={styles.toggleLabel}>
-                                {form.isPublished ? 'Published — visible on website' : 'Draft — hidden from public'}
-                            </label>
-                        </div>
+                <div className={styles.publishModes} role="radiogroup" aria-label="Publishing">
+                    {([
+                        ['draft',    'Draft',       'Hidden from the public'],
+                        ['now',      'Publish now', 'Visible on the website immediately'],
+                        ['schedule', 'Schedule',    'Goes live automatically at a set time'],
+                    ] as const).map(([value, label, hint]) => (
+                        <label key={value} className={`${styles.publishMode}${mode === value ? ` ${styles.publishModeActive}` : ''}`}>
+                            <input type="radio" name="publishMode" value={value} checked={mode === value}
+                                onChange={() => setMode(value)} />
+                            <span className={styles.publishModeLabel}>{label}</span>
+                            <span className={styles.publishModeHint}>{hint}</span>
+                        </label>
+                    ))}
+                </div>
+
+                {mode === 'schedule' && (
+                    <div className={styles.formGroup} style={{ marginTop: 16, maxWidth: 320 }}>
+                        <label className={styles.formLabel} htmlFor="scheduleAt">Publish on</label>
+                        <input id="scheduleAt" type="datetime-local" className={styles.formInput}
+                            value={scheduleAt} min={minSchedule}
+                            onChange={(e) => setScheduleAt(e.target.value)} />
+                        <span className={styles.formHint}>
+                            {scheduleAt ? `Goes live ${formatWhen(scheduleAt)} (your local time).` : 'Your local time.'}
+                        </span>
                     </div>
-                    <div className={styles.formGroup}>
-                        <div className={styles.toggleRow}>
-                            <input type="checkbox" id="isFeatured" checked={form.isFeatured}
-                                onChange={(e) => setForm((p) => ({ ...p, isFeatured: e.target.checked }))} />
-                            <label htmlFor="isFeatured" className={styles.toggleLabel}>
-                                {form.isFeatured ? 'Featured — shown in hero slot' : 'Not featured'}
-                            </label>
-                        </div>
-                    </div>
+                )}
+
+                <div className={styles.toggleRow} style={{ marginTop: 16 }}>
+                    <input type="checkbox" id="isFeatured" checked={form.isFeatured}
+                        onChange={(e) => setForm((p) => ({ ...p, isFeatured: e.target.checked }))} />
+                    <label htmlFor="isFeatured" className={styles.toggleLabel}>
+                        {form.isFeatured ? 'Featured — shown in hero slot' : 'Not featured'}
+                    </label>
                 </div>
             </div>
 
             <div className={styles.formFooter}>
                 <button className={styles.saveBtn} disabled={saving} onClick={handleSubmit}>
-                    {saving ? 'Saving…' : isEdit ? 'Update Post' : 'Create Post'}
+                    {saving ? 'Saving…'
+                        : mode === 'schedule' ? (isEdit ? 'Update Schedule' : 'Schedule Post')
+                        : isEdit ? 'Update Post' : 'Create Post'}
                 </button>
                 <Link href="/admin/blogs" className={styles.cancelLink}>Cancel</Link>
                 {error   && <span className={styles.formError}>{error}</span>}
