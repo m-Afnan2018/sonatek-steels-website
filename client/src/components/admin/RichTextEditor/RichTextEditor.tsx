@@ -10,6 +10,7 @@ import Highlight from '@tiptap/extension-highlight';
 import Placeholder from '@tiptap/extension-placeholder';
 import Color from '@tiptap/extension-color';
 import { TextStyle } from '@tiptap/extension-text-style';
+import { TableKit } from '@tiptap/extension-table';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { adminApi } from '@/lib/adminApi';
 import styles from './RichTextEditor.module.css';
@@ -63,6 +64,7 @@ export default function RichTextEditor({ value, onChange, placeholder }: Props) 
             Placeholder.configure({ placeholder: placeholder ?? 'Start writing your blog post…' }),
             Color,
             TextStyle,
+            TableKit.configure({ table: { resizable: false } }),
         ],
         content: value || '',
         onUpdate: ({ editor: e }) => onChange(e.getHTML()),
@@ -107,6 +109,7 @@ export default function RichTextEditor({ value, onChange, placeholder }: Props) 
     const IcLink      = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>;
     const IcUnlink    = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18.84 12.25l1.72-1.71h-.02a5.004 5.004 0 00-.12-7.07 5.006 5.006 0 00-6.95 0l-1.72 1.71"/><path d="M5.17 11.75l-1.71 1.71a5.004 5.004 0 00.12 7.07 5.006 5.006 0 006.95 0l1.71-1.71"/><line x1="8" y1="2" x2="8" y2="5"/><line x1="2" y1="8" x2="5" y2="8"/><line x1="16" y1="19" x2="16" y2="22"/><line x1="19" y1="16" x2="22" y2="16"/></svg>;
     const IcImg       = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>;
+    const IcTable     = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>;
     const IcUndo      = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 00-4-4H4"/></svg>;
     const IcRedo      = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 014-4h12"/></svg>;
     const IcEraser    = <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 20H7L3 16l13-13 7 7-3 3"/><line x1="6" y1="20" x2="6" y2="14"/></svg>;
@@ -200,6 +203,8 @@ export default function RichTextEditor({ value, onChange, placeholder }: Props) 
                         <Btn title="Insert / edit link" active={ed.isActive('link')}    onClick={handleLink}>{IcLink}</Btn>
                         <Btn title="Remove link"        disabled={!ed.isActive('link')} onClick={() => ed.chain().focus().unsetLink().run()}>{IcUnlink}</Btn>
                         <Btn title="Insert image"                                           onClick={() => setImgOpen(true)}>{IcImg}</Btn>
+                        <Btn title="Insert table (3×3)" active={ed.isActive('table')}
+                            onClick={() => ed.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}>{IcTable}</Btn>
                     </div>
 
                     <div className={styles.divider} />
@@ -209,6 +214,24 @@ export default function RichTextEditor({ value, onChange, placeholder }: Props) 
                         <Btn title="Clear formatting"                                  onClick={() => ed.chain().focus().clearNodes().unsetAllMarks().run()}>{IcEraser}</Btn>
                     </div>
                 </div>
+
+                {/* Table controls — shown only while the cursor is inside a table */}
+                {ed.isActive('table') && (
+                    <div className={styles.tableBar}>
+                        <span className={styles.tableBarLabel}>Table</span>
+                        <button type="button" className={styles.tableBarBtn} onClick={() => ed.chain().focus().addRowBefore().run()}>+ Row above</button>
+                        <button type="button" className={styles.tableBarBtn} onClick={() => ed.chain().focus().addRowAfter().run()}>+ Row below</button>
+                        <button type="button" className={styles.tableBarBtn} onClick={() => ed.chain().focus().addColumnBefore().run()}>+ Col left</button>
+                        <button type="button" className={styles.tableBarBtn} onClick={() => ed.chain().focus().addColumnAfter().run()}>+ Col right</button>
+                        <span className={styles.tableBarSep} />
+                        <button type="button" className={styles.tableBarBtn} onClick={() => ed.chain().focus().toggleHeaderRow().run()}>Toggle header row</button>
+                        <button type="button" className={styles.tableBarBtn} disabled={!ed.can().mergeOrSplit()} onClick={() => ed.chain().focus().mergeOrSplit().run()}>Merge / split cells</button>
+                        <span className={styles.tableBarSep} />
+                        <button type="button" className={`${styles.tableBarBtn} ${styles.tableBarDanger}`} onClick={() => ed.chain().focus().deleteRow().run()}>Delete row</button>
+                        <button type="button" className={`${styles.tableBarBtn} ${styles.tableBarDanger}`} onClick={() => ed.chain().focus().deleteColumn().run()}>Delete col</button>
+                        <button type="button" className={`${styles.tableBarBtn} ${styles.tableBarDanger}`} onClick={() => ed.chain().focus().deleteTable().run()}>Delete table</button>
+                    </div>
+                )}
 
                 {/* Editor content */}
                 <div className={styles.editorScroll}>

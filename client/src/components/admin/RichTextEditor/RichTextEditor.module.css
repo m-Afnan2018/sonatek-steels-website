@@ -18,6 +18,15 @@
 /* ── Editor scroll area ── */
 .editorScroll { flex: 1; overflow-y: auto; background: #fff; }
 
+/* Contextual table controls */
+.tableBar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 12px; border-bottom: 1px solid var(--a-border); background: var(--a-bg-row); }
+.tableBarLabel { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--a-text-muted); margin-right: 4px; }
+.tableBarBtn { height: 26px; padding: 0 10px; border-radius: 5px; border: 1px solid var(--a-border); background: #fff; color: var(--a-text-secondary); font-family: inherit; font-size: 12px; cursor: pointer; transition: all 0.15s; }
+.tableBarBtn:hover:not(:disabled) { border-color: #2f63c4; color: #2f63c4; }
+.tableBarBtn:disabled { opacity: 0.4; cursor: not-allowed; }
+.tableBarDanger:hover:not(:disabled) { border-color: #dc2626; color: #dc2626; }
+.tableBarSep { width: 1px; height: 18px; background: var(--a-border); margin: 0 4px; }
+
 /* ProseMirror base */
 .editorScroll :global(.ProseMirror) { min-height: 480px; padding: 32px 40px; outline: none; font-size: 15px; line-height: 1.85; color: #1a1a1a; font-family: Georgia, 'Times New Roman', serif; }
 
@@ -97,3 +106,11 @@
 .imgCancelBtn { padding: 8px 18px; border-radius: 6px; background: none; border: 1px solid var(--a-border); color: var(--a-text-secondary); font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
 .imgSelectBtn { padding: 8px 18px; border-radius: 6px; background: var(--a-accent); border: none; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit; }
 .imgSelectBtn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Tables */
+.editorScroll :global(.ProseMirror .tableWrapper) { overflow-x: auto; margin: 1.2em 0; }
+.editorScroll :global(.ProseMirror table) { border-collapse: collapse; width: 100%; table-layout: fixed; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; line-height: 1.5; }
+.editorScroll :global(.ProseMirror th), .editorScroll :global(.ProseMirror td) { border: 1px solid #d1d5db; padding: 8px 12px; vertical-align: top; position: relative; min-width: 60px; }
+.editorScroll :global(.ProseMirror th) { background: #f3f4f6; font-weight: 700; text-align: left; }
+.editorScroll :global(.ProseMirror th p), .editorScroll :global(.ProseMirror td p) { margin: 0; }
+.editorScroll :global(.ProseMirror .selectedCell)::after { content: ''; position: absolute; inset: 0; background: rgba(47, 99, 196, 0.15); pointer-events: none; }

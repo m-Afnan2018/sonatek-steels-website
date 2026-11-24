@@ -11,6 +11,14 @@ async function fetchBlog(slug: string) {
     } catch { return null; }
 }
 
+/** Wrap editor tables in a horizontal scroller so wide tables don't break the layout on phones. */
+function wrapTables(html?: string) {
+    if (!html) return '';
+    return html
+        .replace(/<table/g, `<div class="${styles.tableScroll}"><table`)
+        .replace(/<\/table>/g, '</table></div>');
+}
+
 export default async function BlogPostPage({
     params,
 }: {
@@ -69,7 +77,7 @@ export default async function BlogPostPage({
 
                     <div
                         className={styles.content}
-                        dangerouslySetInnerHTML={{ __html: blog.content || '<p>No content available.</p>' }}
+                        dangerouslySetInnerHTML={{ __html: wrapTables(blog.content) || '<p>No content available.</p>' }}
                     />
                 </div>
             </article>

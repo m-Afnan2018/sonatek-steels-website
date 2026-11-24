@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import styles from '@/components/core/blogs/FloatingTags/FloatingTags.module.css';
 
 interface Tag { _id: string; label: string; slug: string; }
@@ -11,18 +12,32 @@ const ChevronIcon = () => (
     </svg>
 );
 
-export default function FloatingTagsDynamic({ tags }: { tags: Tag[] }) {
+export default function FloatingTagsDynamic({ tags, activeSlug }: { tags: Tag[]; activeSlug?: string }) {
     if (!tags.length) return null;
     return (
         <div className={styles.floatingContainer}>
             <h3 className={styles.title}>Categories</h3>
             <div className={styles.tagList}>
-                {tags.map((tag) => (
-                    <button key={tag._id} className={styles.tagItem}>
-                        <span className={styles.tagLabel}>{tag.label}</span>
+                {activeSlug && (
+                    <Link href="/blogs" className={styles.tagItem}>
+                        <span className={styles.tagLabel}>All posts</span>
                         <span className={styles.chevron}><ChevronIcon /></span>
-                    </button>
-                ))}
+                    </Link>
+                )}
+                {tags.map((tag) => {
+                    const active = tag.slug === activeSlug;
+                    return (
+                        <Link
+                            key={tag._id}
+                            href={active ? '/blogs' : `/blogs?category=${encodeURIComponent(tag.slug)}`}
+                            className={`${styles.tagItem}${active ? ` ${styles.tagItemActive}` : ''}`}
+                            aria-current={active ? 'page' : undefined}
+                        >
+                            <span className={styles.tagLabel}>{tag.label}</span>
+                            <span className={styles.chevron}><ChevronIcon /></span>
+                        </Link>
+                    );
+                })}
             </div>
         </div>
     );

@@ -69,6 +69,17 @@
   transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   width: calc(100% + 16px);
   text-align: left;
+  text-decoration: none;
+}
+
+.tagItem.tagItemActive,
+.tagItem.tagItemActive:hover {
+  background-color: #060c1a;
+}
+
+.tagItem.tagItemActive .tagLabel,
+.tagItem.tagItemActive:hover .tagLabel {
+  color: #fff;
 }
 
 .tagLabel {
