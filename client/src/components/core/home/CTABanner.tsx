@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./CTABanner.module.css";
+import { widthVars } from "@/lib/blockWidth";
 
 interface CTABannerProps {
     headline?: string;
@@ -9,6 +10,8 @@ interface CTABannerProps {
     btnText?:  string;
     btnLink?:  string;
     bgImage?:  string;
+    /** Max width of the headline + text in px (page builder; 0/empty = default). */
+    contentWidth?: number;
 }
 
 export default function CTABanner({
@@ -17,6 +20,7 @@ export default function CTABanner({
     btnText  = "Contact Us",
     btnLink  = "/contact-us",
     bgImage  = "https://images.unsplash.com/photo-1473116763249-2faaef81ccda?w=1920&q=85",
+    contentWidth,
 }: CTABannerProps = {}) {
     const [visible, setVisible] = useState(false);
     const ref = useRef<HTMLElement>(null);
@@ -38,7 +42,7 @@ export default function CTABanner({
     const headlineLines = headline.split("\\n");
 
     return (
-        <section className={styles.section} ref={ref}>
+        <section className={styles.section} ref={ref} style={widthVars({ "--cta-content-width": contentWidth })}>
             <div className={styles.bg} style={{ backgroundImage: `url('${bgImage}')` }} />
             <div className={styles.overlay} />
             <div className={`${styles.content} ${visible ? styles.visible : ""}`}>

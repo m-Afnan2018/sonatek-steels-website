@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import styles from "./Services.module.css";
 import Image from "next/image";
 
@@ -14,7 +14,7 @@ export interface HomeProduct {
     overview?: { description?: string };
 }
 
-// Used only if fewer than 3 products come back from the API.
+// Used only if no products are available at all.
 const FALLBACK_PRODUCT_SERVICES = [
     {
         title: "Steel Procurement",
@@ -136,7 +136,22 @@ function toServiceCard(product: HomeProduct): ServiceCardData {
     };
 }
 
-export default function Services({ products = [] }: { products?: HomeProduct[] }) {
+interface ServicesProps {
+    products?: HomeProduct[];
+    /** How many cards to show (admin: Product Highlights → Number of cards). */
+    cardCount?: number;
+    /** Cards per row on desktop (admin: Product Highlights → Cards per row). */
+    columns?: number;
+}
+
+function clampInt(value: unknown, min: number, max: number, fallback: number): number {
+    const n = Math.round(Number(value));
+    return Number.isFinite(n) && n > 0 ? Math.min(max, Math.max(min, n)) : fallback;
+}
+
+export default function Services({ products = [], cardCount, columns }: ServicesProps) {
+    const count = clampInt(cardCount, 1, 12, 4);
+    const cols = clampInt(columns, 1, 6, 4);
     const [visible, setVisible] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
 
@@ -155,13 +170,13 @@ export default function Services({ products = [] }: { products?: HomeProduct[] }
     }, []);
 
     const productCards: ServiceCardData[] =
-        products.length >= 3
-            ? products.slice(0, 3).map(toServiceCard)
-            : FALLBACK_PRODUCT_SERVICES;
+        products.length > 0
+            ? products.slice(0, count).map(toServiceCard)
+            : FALLBACK_PRODUCT_SERVICES.slice(0, count);
 
     return (
         <section className={styles.section} ref={ref}>
-            <div className={styles.grid}>
+            <div className={styles.grid} style={{ "--cols": cols, "--cols-md": Math.min(cols, 3), "--cols-sm": Math.min(cols, 2) } as CSSProperties}>
                 {productCards.map((service, i) => (
                     <ServiceCard
                         key={service.title}

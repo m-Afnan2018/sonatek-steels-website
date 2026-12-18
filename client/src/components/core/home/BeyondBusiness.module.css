@@ -130,6 +130,29 @@
   transform: scale(1.06);
 }
 
+/* Clickable cards (a link is set in the page builder) */
+.cardLink {
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+  transition: box-shadow 0.3s ease;
+}
+
+/* The lift on hover is done by motion (whileHover) — a CSS transform
+   would be overridden by its inline transform. */
+.cardLink:hover {
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.cardLink:focus-visible {
+  box-shadow: 0 0 0 3px #ffffff, 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+/* Cards without a link don't pretend to be clickable */
+.cardStatic {
+  cursor: default;
+}
+
 .cardImgOverlay {
   position: absolute;
   inset: 0;

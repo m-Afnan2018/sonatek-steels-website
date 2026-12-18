@@ -1,5 +1,6 @@
 import { getBlockDefinition, type BlockFieldSchema } from '@/lib/blockRegistry';
 import BlockErrorBoundary from '@/components/admin/BlockErrorBoundary';
+import { fetchLatestNews, fetchProducts } from '@/lib/liveData';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
@@ -59,6 +60,31 @@ export function resolveBlockData(data: Record<string, any>, fields: BlockFieldSc
     return resolved;
 }
 
+/** Blocks that show live data when the admin hasn't filled in their list:
+ *  fetch it on the server so the first paint already has it. */
+async function withLiveData(blockType: string, data: Record<string, any>): Promise<Record<string, any>> {
+    if (blockType === 'latest-news' && !data?.items?.length) {
+        // The carousel can show more than the list's 3 posts.
+        const fallbackCount = data?.layout === 'carousel' ? 6 : 3;
+        const items = await fetchLatestNews(Number(data?.postCount) || fallbackCount);
+        return items ? { ...data, items } : data;
+    }
+    if (blockType === 'services-home' && !data?.products?.length) {
+        const products = await fetchProducts();
+        return products ? { ...data, products } : data;
+    }
+    return data;
+}
+
+/** Renders one CMS block, with live data filled in where needed. */
+export async function CmsBlockContent({ block }: { block: CmsBlock }) {
+    const def = getBlockDefinition(block.blockType);
+    if (!def) return null;
+    const Cmp = def.component;
+    const data = await withLiveData(block.blockType, block.data ?? {});
+    return <Cmp {...resolveBlockData(data, def.fields)} />;
+}
+
 /** Generic block-list renderer — sequential, no page-specific layout tricks
  *  (Home's sticky/z-index scroll effect stays special-cased in its own page.tsx). */
 export function renderCmsBlocks(page: CmsPage) {
@@ -66,11 +92,10 @@ export function renderCmsBlocks(page: CmsPage) {
     return sorted.map((block, i) => {
         const def = getBlockDefinition(block.blockType);
         if (!def) return null; // unknown blockType: skip, don't crash the page
-        const Cmp = def.component;
         return (
             <BlockErrorBoundary key={block._id ?? i} label={def.label}>
                 <div id={block.anchorId}>
-                    <Cmp {...resolveBlockData(block.data, def.fields)} />
+                    <CmsBlockContent block={block} />
                 </div>
             </BlockErrorBoundary>
         );

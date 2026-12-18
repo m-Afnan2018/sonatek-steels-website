@@ -11,12 +11,13 @@
     font-family: var(--font-pilat-narrow), sans-serif;
 }
 
-/* ── 3-column grid ── */
+/* ── Grid — cards per row comes from the admin (--cols, default 4) ── */
 .grid {
+    --cols: 4;
     max-width: 1220px;
     margin: 0 auto;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
     gap: 1.5rem;
 }
 
@@ -222,9 +223,15 @@
    RESPONSIVE
    ================================ */
 
+@media (max-width: 1200px) {
+    .grid {
+        grid-template-columns: repeat(var(--cols-md, 3), minmax(0, 1fr));
+    }
+}
+
 @media (max-width: 1024px) {
     .grid {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(var(--cols-sm, 2), minmax(0, 1fr));
         gap: 1.25rem;
     }
 }

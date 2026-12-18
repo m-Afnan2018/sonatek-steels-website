@@ -162,6 +162,8 @@ const RAW_BLOCK_REGISTRY: Omit<BlockDefinition, 'family'>[] = [
                     { key: 'img', label: 'Image', type: 'image' },
                     { key: 'title', label: 'Title', type: 'text' },
                     { key: 'des', label: 'Description', type: 'textarea' },
+                    { key: 'href', label: 'Link when clicked (e.g. /sustainability or https://…) — empty = not clickable', type: 'text' },
+                    { key: 'newTab', label: 'Open link in a new tab (always on for https:// links)', type: 'boolean' },
                 ],
             },
         ],
@@ -170,9 +172,9 @@ const RAW_BLOCK_REGISTRY: Omit<BlockDefinition, 'family'>[] = [
             subheading: 'Our sustainability, education, and social impact initiatives ensure that global trade leaves a positive footprint.',
             bgImage: 'https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=1800&q=90',
             data: [
-                { img: 'https://aagamshreefoundation.org/wp-content/uploads/2026/01/Donate.svg', title: 'Aagamshree Foundation', des: 'Every individual should have the opportunity to lead a healthy and productive life.' },
-                { img: 'https://cdn.prod.website-files.com/6938169ca88035d1476d6905/69fdba2a2e78b0e42257cd78_780x1000%20mobile.jpg', title: 'Using Sustainable Transportation', des: "We're committed to understanding and reducing our environmental impact until we reach net zero." },
-                { img: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&q=80', title: 'Empowering People', des: 'We focus on improving well-being and making a positive social impact.' },
+                { img: 'https://aagamshreefoundation.org/wp-content/uploads/2026/01/Donate.svg', title: 'Aagamshree Foundation', des: 'Every individual should have the opportunity to lead a healthy and productive life.', href: 'https://aagamshreefoundation.org', newTab: true },
+                { img: 'https://cdn.prod.website-files.com/6938169ca88035d1476d6905/69fdba2a2e78b0e42257cd78_780x1000%20mobile.jpg', title: 'Using Sustainable Transportation', des: "We're committed to understanding and reducing our environmental impact until we reach net zero.", href: '/sustainability' },
+                { img: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&q=80', title: 'Empowering People', des: 'We focus on improving well-being and making a positive social impact.', href: '/sustainability' },
             ],
         },
     },
@@ -187,6 +189,7 @@ const RAW_BLOCK_REGISTRY: Omit<BlockDefinition, 'family'>[] = [
             { key: 'btnText', label: 'Button text', type: 'text' },
             { key: 'btnLink', label: 'Button link', type: 'text' },
             { key: 'bgImage', label: 'Background image', type: 'image' },
+            { key: 'contentWidth', label: 'Content width in px (headline + text) — 0 = default', type: 'number' },
         ],
         defaultData: {
             headline: 'Talk to a Steel\\nExpert',
@@ -277,6 +280,7 @@ const RAW_BLOCK_REGISTRY: Omit<BlockDefinition, 'family'>[] = [
             { key: 'bgImage', label: 'Background image', type: 'image' },
             { key: 'secondaryBtnText', label: 'Secondary button text (optional)', type: 'text' },
             { key: 'secondaryBtnHref', label: 'Secondary button link', type: 'text' },
+            { key: 'contentWidth', label: 'Content width in px (headline + text) — 0 = default', type: 'number' },
         ],
         defaultData: { title: '', description: '', btnText: 'Contact Us', btnHref: '/contact-us', bgImage: '', secondaryBtnText: '', secondaryBtnHref: '/contact-us' },
     },
@@ -439,11 +443,13 @@ const RAW_BLOCK_REGISTRY: Omit<BlockDefinition, 'family'>[] = [
     {
         key: 'services-home',
         label: 'Product Highlights',
-        hint: 'Home only — up to 3 product cards, fully editable',
+        hint: 'Home — product cards; leave the list empty to show your live products',
         component: ServicesHome,
         fields: [
+            { key: 'cardCount', label: 'Number of cards to show', type: 'number' },
+            { key: 'columns', label: 'Cards per row (desktop)', type: 'number' },
             {
-                key: 'products', label: 'Product cards', type: 'list',
+                key: 'products', label: 'Product cards (optional — leave empty to show your latest products automatically)', type: 'list',
                 itemSchema: [
                     { key: 'name', label: 'Name', type: 'text' },
                     { key: 'slug', label: 'Product slug', type: 'text' },
@@ -451,7 +457,7 @@ const RAW_BLOCK_REGISTRY: Omit<BlockDefinition, 'family'>[] = [
                 ],
             },
         ],
-        defaultData: { products: [{ name: 'Hot Rolled Coils', slug: 'hr-coils', image: SAFE_IMG }] },
+        defaultData: { cardCount: 4, columns: 4, products: [] },
     },
     {
         key: 'testimonials',
@@ -643,6 +649,7 @@ const RAW_BLOCK_REGISTRY: Omit<BlockDefinition, 'family'>[] = [
             { key: 'buttonText', label: 'Button text', type: 'text' },
             { key: 'buttonLink', label: 'Button link', type: 'text' },
             { key: 'bgImage', label: 'Background image', type: 'image' },
+            { key: 'contentWidth', label: 'Content width in px (headline + text) — 0 = default', type: 'number' },
         ],
         defaultData: { title: '', description: '', buttonText: 'Read More', buttonLink: '/contact-us', bgImage: SAFE_IMG },
     },
@@ -753,8 +760,11 @@ const RAW_BLOCK_REGISTRY: Omit<BlockDefinition, 'family'>[] = [
             { key: 'body', label: 'Body', type: 'textarea' },
             { key: 'ctaText', label: 'CTA text', type: 'text' },
             { key: 'ctaHref', label: 'CTA link', type: 'text' },
+            { key: 'contentWidth', label: 'Section width in px (headline area) — 0 = default 900', type: 'number' },
+            { key: 'bodyWidth', label: 'Paragraph width in px — 0 = default 760', type: 'number' },
         ],
         defaultData: {
+            contentWidth: 900, bodyWidth: 760,
             label: 'Why Sonatek Steels?', headline: 'Precision. Reliability.',
             body: 'As MOU Dealers of SAIL and leading stockists in Northern India, we provide a comprehensive range of flat steel products tailored to your industrial needs. From OEMs to corporate clients, we deliver quality and excellence in every coil and sheet.',
             ctaText: 'Explore Our Solutions', ctaHref: '/supply-chain',
@@ -781,9 +791,14 @@ const RAW_BLOCK_REGISTRY: Omit<BlockDefinition, 'family'>[] = [
     {
         key: 'latest-news',
         label: 'Latest News',
-        hint: 'Home — leave items empty to keep auto-pulling the 3 newest blog posts',
+        hint: 'Home — list or auto-sliding card carousel; leave items empty to pull the newest blog posts',
         component: LatestNews,
         fields: [
+            { key: 'heading', label: 'Heading', type: 'text' },
+            { key: 'layout', label: 'Layout', type: 'select', options: ['list', 'carousel'] },
+            { key: 'postCount', label: 'How many recent posts to pull (carousel; list always shows 3)', type: 'number' },
+            { key: 'cardsPerView', label: 'Carousel: cards visible at once on desktop (1–4)', type: 'number' },
+            { key: 'autoplaySeconds', label: 'Carousel: seconds between slides (0 = no auto-slide)', type: 'number' },
             {
                 key: 'items', label: 'News items (optional — overrides the live blog feed)', type: 'list',
                 itemSchema: [
@@ -795,7 +810,7 @@ const RAW_BLOCK_REGISTRY: Omit<BlockDefinition, 'family'>[] = [
                 ],
             },
         ],
-        defaultData: { items: [] },
+        defaultData: { heading: 'Latest News', layout: 'list', postCount: 6, cardsPerView: 3, autoplaySeconds: 4, items: [] },
     },
     {
         key: 'solution-insights',

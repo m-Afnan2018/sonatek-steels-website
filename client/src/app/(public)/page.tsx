@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { getBlockDefinition } from "@/lib/blockRegistry";
-import { resolveBlockData } from "@/lib/cmsPage";
+import { CmsBlockContent } from "@/lib/cmsPage";
 import BlockErrorBoundary from "@/components/admin/BlockErrorBoundary";
 import LegacyHome from "./page.legacy";
-import { LIVE, fetchLatestNews, type LatestNewsItem } from "@/lib/liveData";
+import { LIVE } from "@/lib/liveData";
 
 // One-line restore: set this back to false to instantly revert "/" to the
 // original hardcoded Home (page.legacy.tsx, untouched). The page also falls
@@ -50,11 +50,6 @@ export default async function Home() {
     if (!page) return <LegacyHome />;
 
     const sorted = [...page.blocks].sort((a, b) => a.order - b.order);
-
-    // Latest News blocks with no manual items show the live blog feed — fetch
-    // it here on the server so the first paint already has the real posts.
-    const needsNews = sorted.some((b) => b.blockType === 'latest-news' && !b.data?.items?.length);
-    const latestNews: LatestNewsItem[] | null = needsNews ? await fetchLatestNews() : null;
     const beyondIdx = sorted.findIndex((b) => b.blockType === 'beyond-business');
 
     return (
@@ -62,14 +57,10 @@ export default async function Home() {
             {sorted.map((block, i) => {
                 const def = getBlockDefinition(block.blockType);
                 if (!def) return null; // unknown blockType: skip, don't crash the page
-                const Cmp = def.component;
-                const data = block.blockType === 'latest-news' && !block.data?.items?.length && latestNews
-                    ? { ...block.data, items: latestNews }
-                    : block.data;
                 const rendered = (
                     <BlockErrorBoundary key={block._id ?? i} label={def.label}>
                         <div id={block.anchorId}>
-                            <Cmp {...resolveBlockData(data, def.fields)} />
+                            <CmsBlockContent block={block} />
                         </div>
                     </BlockErrorBoundary>
                 );

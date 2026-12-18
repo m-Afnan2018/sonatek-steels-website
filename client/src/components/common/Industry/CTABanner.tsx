@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./CTABanner.module.css";
+import { widthVars } from "@/lib/blockWidth";
 import Link from "next/link";
 
 interface CTABannerProps {
@@ -12,6 +13,8 @@ interface CTABannerProps {
   bgImage: string;
   secondaryBtnText?: string;
   secondaryBtnHref?: string;
+    /** Max width of the headline + text in px (page builder; 0/empty = default). */
+    contentWidth?: number;
 }
 
 export default function CTABanner({
@@ -21,7 +24,8 @@ export default function CTABanner({
   btnHref,
   bgImage,
   secondaryBtnText,
-  secondaryBtnHref = "/contact-us"
+  secondaryBtnHref = "/contact-us",
+  contentWidth,
 }: CTABannerProps) {
     const [visible, setVisible] = useState(false);
     const ref = useRef<HTMLElement>(null);
@@ -41,7 +45,7 @@ export default function CTABanner({
     }, []);
 
     return (
-        <section className={styles.section} ref={ref}>
+        <section className={styles.section} ref={ref} style={widthVars({ "--cta-content-width": contentWidth })}>
             <div
                 className={styles.bg}
                 style={{

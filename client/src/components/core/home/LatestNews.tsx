@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./LatestNews.module.css";
 import Image from "next/image";
+import LatestNewsCarousel from "./LatestNewsCarousel";
 
 const FALLBACK_NEWS = [
     {
@@ -38,9 +39,34 @@ export interface NewsItem {
 
 interface LatestNewsProps {
     items?: NewsItem[];
+    /** "list" (rows with image on the right) or "carousel" (auto-sliding cards). */
+    layout?: "list" | "carousel";
+    heading?: string;
+    /** Carousel: cards visible at once on desktop. */
+    cardsPerView?: number;
+    /** Carousel: seconds between slides (0 = no autoplay). */
+    autoplaySeconds?: number;
+    /** How many recent posts to pull (used by the server; listed here for the admin). */
+    postCount?: number;
 }
 
-export default function LatestNews({ items }: LatestNewsProps = {}) {
+export default function LatestNews(props: LatestNewsProps = {}) {
+    const news: NewsItem[] = props.items && props.items.length > 0 ? props.items : FALLBACK_NEWS;
+    if (props.layout === "carousel") {
+        return (
+            <LatestNewsCarousel
+                items={news}
+                heading={props.heading || "Latest News"}
+                cardsPerView={Number(props.cardsPerView) || 3}
+                autoplaySeconds={props.autoplaySeconds === undefined || props.autoplaySeconds === null ? 4 : Number(props.autoplaySeconds)}
+            />
+        );
+    }
+    // The list layout only ever shows 3 rows, as before.
+    return <LatestNewsList items={news.slice(0, 3)} heading={props.heading || "Latest News"} />;
+}
+
+function LatestNewsList({ items, heading }: { items: NewsItem[]; heading: string }) {
     const [visible, setVisible] = useState(false);
     const [activeIndex, setActiveIndex] = useState(0);
     const [isMobile, setIsMobile] = useState(false);
@@ -48,7 +74,7 @@ export default function LatestNews({ items }: LatestNewsProps = {}) {
     // Items come from the server (page builder override, or the live blog feed
     // fetched during server render), so the first paint already has real posts.
     // The hardcoded list is only shown when there are no blog posts at all.
-    const news: NewsItem[] = items && items.length > 0 ? items : FALLBACK_NEWS;
+    const news = items;
 
     // Touch gesture tracking for mobile swipe-to-scroll
     const touchStartX = useRef<number | null>(null);
@@ -128,7 +154,7 @@ export default function LatestNews({ items }: LatestNewsProps = {}) {
                 <h2
                     className={`${styles.heading} ${visible ? styles.visible : ""}`}
                 >
-                    Latest News
+                    {heading}
                 </h2>
 
                 {/* News rows */}

@@ -83,7 +83,7 @@
     letter-spacing: 0.02em;
     line-height: 1.07;
     margin: 0;
-    max-width: 600px;
+    max-width: var(--cta-content-width, 600px);
 }
 
 .headline span {
@@ -100,7 +100,7 @@
     line-height: 1.5;
     margin: 1rem 0;
     font-weight: 300;
-    max-width: 560px;
+    max-width: var(--cta-content-width, 560px);
 }
 
 /* ── Outlined white pill button ── */

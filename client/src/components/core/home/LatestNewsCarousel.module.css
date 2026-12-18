@@ -1,0 +1,164 @@
+/* Latest News — card carousel (auto-slides right to left) */
+
+.headerRow {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2.25rem;
+}
+
+.heading {
+    margin-bottom: 0 !important;
+}
+
+.controls {
+    display: flex;
+    gap: 0.6rem;
+    flex-shrink: 0;
+}
+
+.navBtn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1.5px solid #d4d4dc;
+    background: #ffffff;
+    color: #111111;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.navBtn:hover,
+.navBtn:focus-visible {
+    background: var(--brand-blue, #061954);
+    border-color: var(--brand-blue, #061954);
+    color: #ffffff;
+}
+
+.viewport {
+    overflow: hidden;
+}
+
+.track {
+    display: flex;
+    gap: var(--gap);
+    transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
+}
+
+/* ── Card ── */
+.card {
+    flex: 0 0 calc((100% - (var(--per-view) - 1) * var(--gap)) / var(--per-view));
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid #e6e6ec;
+    border-radius: 10px;
+    overflow: hidden;
+    transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.card:hover {
+    box-shadow: 0 12px 30px rgba(6, 25, 84, 0.12);
+    transform: translateY(-3px);
+}
+
+.imgLink {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 10;
+    background: #f0f0f4;
+    overflow: hidden;
+}
+
+.img {
+    object-fit: cover;
+    transition: transform 0.5s ease;
+}
+
+.card:hover .img {
+    transform: scale(1.04);
+}
+
+.logoPlaceholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--brand-blue, #061954);
+    color: #ffffff;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    font-size: 0.95rem;
+}
+
+.body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.25rem 1.35rem 1.4rem;
+    flex: 1;
+}
+
+.date {
+    font-size: 0.8rem;
+    color: #6b6b78;
+}
+
+.title {
+    font-size: 1.15rem;
+    line-height: 1.3;
+    color: #111111;
+    text-transform: uppercase;
+    text-decoration: none;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+}
+
+.title:hover {
+    color: var(--brand-blue, #061954);
+}
+
+.readMore {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #3e3c90;
+    text-decoration: none;
+    align-self: flex-start;
+}
+
+.readMore svg {
+    width: 15px;
+    height: 15px;
+    transition: transform 0.2s ease;
+}
+
+.readMore:hover svg {
+    transform: translateX(3px);
+}
+
+@media (max-width: 640px) {
+    .navBtn {
+        width: 38px;
+        height: 38px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .track,
+    .card,
+    .img {
+        transition: none;
+    }
+}

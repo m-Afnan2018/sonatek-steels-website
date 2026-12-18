@@ -1,5 +1,6 @@
 import Image from "next/image";
 import styles from "./CtaSection.module.css";
+import { widthVars } from "@/lib/blockWidth";
 
 interface CtaSectionProps {
   title: string;
@@ -7,11 +8,13 @@ interface CtaSectionProps {
   buttonText: string;
   buttonLink: string;
   bgImage: string;
+  /** Max width of the title + text in px (page builder; 0/empty = default). */
+  contentWidth?: number;
 }
 
-export default function CtaSection({ title, description, buttonText, buttonLink, bgImage }: CtaSectionProps) {
+export default function CtaSection({ title, description, buttonText, buttonLink, bgImage, contentWidth }: CtaSectionProps) {
   return (
-    <section className={styles.section}>
+    <section className={styles.section} style={widthVars({ "--cta-content-width": contentWidth })}>
       <Image
         src={bgImage}
         alt="Background"

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "motion/react";
 import styles from "./WhySonatek.module.css";
+import { widthVars as toWidthVars } from "@/lib/blockWidth";
 
 interface WhySonatekProps {
     label?: string;
@@ -10,6 +11,10 @@ interface WhySonatekProps {
     body?: string;
     ctaText?: string;
     ctaHref?: string;
+    /** Max width of the whole block in px (0/empty = 900). */
+    contentWidth?: number;
+    /** Max width of the paragraph in px (0/empty = 760). */
+    bodyWidth?: number;
 }
 
 export default function WhySonatek({
@@ -18,7 +23,10 @@ export default function WhySonatek({
     body = "As MOU Dealers of SAIL and leading stockists in Northern India, we provide a comprehensive range of flat steel products tailored to your industrial needs. From OEMs to corporate clients, we deliver quality and excellence in every coil and sheet.",
     ctaText = "Explore Our Solutions",
     ctaHref = "/supply-chain",
+    contentWidth,
+    bodyWidth,
 }: WhySonatekProps = {}) {
+    const widthVars = toWidthVars({ "--why-content-width": contentWidth, "--why-body-width": bodyWidth });
     const [visible, setVisible] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
 
@@ -44,7 +52,7 @@ export default function WhySonatek({
     }, []);
 
     return (
-        <section className={styles.section} ref={ref}>
+        <section className={styles.section} ref={ref} style={widthVars}>
             <div className={`${styles.inner} ${visible ? styles.visible : ""}`}>
                 {/* Label */}
                 <p className={styles.label}>{label}</p>

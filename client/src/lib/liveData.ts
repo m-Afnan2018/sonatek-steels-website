@@ -50,8 +50,9 @@ export interface LatestNewsItem {
 
 const NEWS_PLACEHOLDER_IMG = 'https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?w=800&q=80';
 
-export async function fetchLatestNews(): Promise<LatestNewsItem[] | null> {
-    const data = await getJson<{ blogs?: any[] }>('/blogs?limit=3');
+export async function fetchLatestNews(limit = 3): Promise<LatestNewsItem[] | null> {
+    const n = Math.max(1, Math.min(12, Math.round(Number(limit)) || 3));
+    const data = await getJson<{ blogs?: any[] }>(`/blogs?limit=${n}`);
     if (!data?.blogs?.length) return null;
     return data.blogs.map((b) => ({
         date: new Date(b.publishedAt || b.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
@@ -60,6 +61,11 @@ export async function fetchLatestNews(): Promise<LatestNewsItem[] | null> {
         image: absoluteMedia(b.coverImage) ?? NEWS_PLACEHOLDER_IMG,
         isLogo: false,
     }));
+}
+
+export async function fetchProducts(): Promise<any[] | null> {
+    const data = await getJson<{ products?: any[] }>('/products');
+    return data?.products?.length ? data.products : null;
 }
 
 export async function fetchLeaders(): Promise<any[] | null> {
