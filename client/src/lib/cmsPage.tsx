@@ -18,7 +18,7 @@ export interface CmsPage {
 
 export async function fetchCmsPage(slug: string): Promise<CmsPage | null> {
     try {
-        const res = await fetch(`${API_URL}/api/pages/${slug}`, { next: { revalidate: 60 } });
+        const res = await fetch(`${API_URL}/api/pages/${slug}`, { cache: 'no-store' });
         if (!res.ok) return null;
         return (await res.json()).page ?? null;
     } catch { return null; }

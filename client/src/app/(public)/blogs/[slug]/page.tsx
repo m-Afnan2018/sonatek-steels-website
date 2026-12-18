@@ -5,7 +5,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
 async function fetchBlog(slug: string) {
     try {
-        const res = await fetch(`${API_URL}/api/blogs/${slug}`, { next: { revalidate: 60 } });
+        const res = await fetch(`${API_URL}/api/blogs/${slug}`, { cache: 'no-store' });
         if (!res.ok) return null;
         return (await res.json()).blog ?? null;
     } catch { return null; }

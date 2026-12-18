@@ -12,12 +12,13 @@ import CTABanner from "@/components/core/home/CTABanner";
 import Testimonials from "@/components/core/home/Testimonials";
 import Services from "@/components/core/home/Services";
 import WhySonatek from "@/components/core/home/WhySonatek";
+import { LIVE, fetchLatestNews } from "@/lib/liveData";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
 async function fetchHomeContent() {
     try {
-        const res = await fetch(`${API_URL}/api/home-content`, { next: { revalidate: 60 } });
+        const res = await fetch(`${API_URL}/api/home-content`, LIVE);
         if (!res.ok) return null;
         return (await res.json()).homeContent ?? null;
     } catch { return null; }
@@ -25,7 +26,7 @@ async function fetchHomeContent() {
 
 async function fetchTestimonials() {
     try {
-        const res = await fetch(`${API_URL}/api/testimonials`, { next: { revalidate: 60 } });
+        const res = await fetch(`${API_URL}/api/testimonials`, LIVE);
         if (!res.ok) return [];
         return (await res.json()).testimonials ?? [];
     } catch { return []; }
@@ -33,17 +34,18 @@ async function fetchTestimonials() {
 
 async function fetchProducts() {
     try {
-        const res = await fetch(`${API_URL}/api/products`, { next: { revalidate: 60 } });
+        const res = await fetch(`${API_URL}/api/products`, LIVE);
         if (!res.ok) return [];
         return (await res.json()).products ?? [];
     } catch { return []; }
 }
 
 export default async function LegacyHome() {
-    const [hc, testimonials, products] = await Promise.all([
+    const [hc, testimonials, products, latestNews] = await Promise.all([
         fetchHomeContent(),
         fetchTestimonials(),
         fetchProducts(),
+        fetchLatestNews(),
     ]);
 
     return (
@@ -72,7 +74,7 @@ export default async function LegacyHome() {
                 <BeyondBusiness />
             </div>
             <div style={{ position: "relative", zIndex: 2 }}>
-                <LatestNews />
+                <LatestNews items={latestNews ?? undefined} />
                 <Testimonials items={testimonials} />
                 <CTABanner
                     headline={hc?.cta?.headline}

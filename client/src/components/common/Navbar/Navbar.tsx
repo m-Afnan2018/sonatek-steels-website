@@ -105,8 +105,6 @@ const ChevronDownIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-
 const FALLBACK_PRODUCTS = [
   { label: 'Cold Rolled (CR) Coils', href: '/products/cr-coils' },
   { label: 'CR Sheets', href: '/products/cr-sheets' },
@@ -115,55 +113,24 @@ const FALLBACK_PRODUCTS = [
   { label: 'Chequered Plates', href: '/products/chequered-plates' },
 ];
 
-export default function Navbar() {
+interface NavbarProps {
+  /** Admin navbar settings, fetched server-side in the public layout. */
+  initialSettings?: NavbarSettings | null;
+  /** Live product links for the FLAT STEEL PRODUCTS mega-menu column. */
+  initialProducts?: { label: string; href: string }[] | null;
+}
+
+export default function Navbar({ initialSettings, initialProducts }: NavbarProps = {}) {
   const pathname = usePathname();
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [activeMobileMenu, setActiveMobileMenu] = useState<string | null>(null);
   const [isMobile, setIsMobile] = useState(false);
-  const [navProducts, setNavProducts] = useState<{ label: string; href: string }[]>(FALLBACK_PRODUCTS);
-  const [settings, setSettings] = useState<NavbarSettings>(DEFAULT_NAVBAR);
+  const navProducts = initialProducts?.length ? initialProducts : FALLBACK_PRODUCTS;
+  const settings: NavbarSettings = initialSettings ?? DEFAULT_NAVBAR;
   const [hoveredLink, setHoveredLink] = useState<{ label: string; href: string; previewImg?: string; previewCta?: string } | null>(null);
   const [isPhoneMenuOpen, setIsPhoneMenuOpen] = useState(false);
   const phoneWrapperRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const fetchNavbarSettings = async () => {
-      try {
-        const res = await fetch(`${API_URL}/api/navbar`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.navbar && Array.isArray(data.navbar.navItems) && data.navbar.navItems.length > 0) {
-            setSettings(data.navbar);
-          }
-        }
-      } catch (err) {
-        console.error('Failed to load navbar settings:', err);
-      }
-    };
-    fetchNavbarSettings();
-  }, []);
-
-  useEffect(() => {
-    const fetchNavbarProducts = async () => {
-      try {
-        const res = await fetch(`${API_URL}/api/products`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.products && data.products.length > 0) {
-            const mapped = data.products.slice(0, 5).map((p: any) => ({
-              label: p.name,
-              href: `/products/${p.slug}`,
-            }));
-            setNavProducts(mapped);
-          }
-        }
-      } catch (err) {
-        console.error('Failed to load products for Navbar:', err);
-      }
-    };
-    fetchNavbarProducts();
-  }, []);
 
   const getNavData = () => {
     return settings.navItems.map(item => {

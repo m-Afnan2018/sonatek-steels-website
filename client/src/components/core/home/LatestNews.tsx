@@ -4,8 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import styles from "./LatestNews.module.css";
 import Image from "next/image";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
-
 const FALLBACK_NEWS = [
     {
         date: "10 May 2025",
@@ -47,33 +45,10 @@ export default function LatestNews({ items }: LatestNewsProps = {}) {
     const [activeIndex, setActiveIndex] = useState(0);
     const [isMobile, setIsMobile] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
-    const [news, setNews] = useState<any[]>(items && items.length > 0 ? items : FALLBACK_NEWS);
-
-    useEffect(() => {
-        // Explicit content (e.g. from the page builder) wins — don't clobber it with a live fetch.
-        if (items && items.length > 0) return;
-        const fetchNews = async () => {
-            try {
-                const res = await fetch(`${API_URL}/api/blogs?limit=3`);
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data.blogs && data.blogs.length > 0) {
-                        const mapped = data.blogs.map((b: any) => ({
-                            date: new Date(b.publishedAt || b.createdAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
-                            title: b.title.toUpperCase(),
-                            href: `/blogs/${b.slug}`,
-                            image: b.coverImage ? (b.coverImage.startsWith('http') ? b.coverImage : `${API_URL}${b.coverImage}`) : 'https://images.unsplash.com/photo-1518173946687-a4c8892bbd9f?w=800&q=80',
-                            isLogo: false,
-                        }));
-                        setNews(mapped);
-                    }
-                }
-            } catch (err) {
-                console.error("Failed to fetch latest news:", err);
-            }
-        };
-        fetchNews();
-    }, [items]);
+    // Items come from the server (page builder override, or the live blog feed
+    // fetched during server render), so the first paint already has real posts.
+    // The hardcoded list is only shown when there are no blog posts at all.
+    const news: NewsItem[] = items && items.length > 0 ? items : FALLBACK_NEWS;
 
     // Touch gesture tracking for mobile swipe-to-scroll
     const touchStartX = useRef<number | null>(null);

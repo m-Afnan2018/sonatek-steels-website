@@ -31,7 +31,7 @@ async function fetchBlogs(page: number, tagId?: string): Promise<BlogPage | null
     try {
         const qs = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) });
         if (tagId) qs.set('tag', tagId);
-        const res = await fetch(`${API_URL}/api/blogs?${qs}`, { next: { revalidate: 60 } });
+        const res = await fetch(`${API_URL}/api/blogs?${qs}`, { cache: 'no-store' });
         if (!res.ok) return null;
         const data = await res.json();
         return { blogs: data.blogs ?? [], page: data.page ?? page, pages: data.pages ?? 1 };
@@ -39,7 +39,7 @@ async function fetchBlogs(page: number, tagId?: string): Promise<BlogPage | null
 }
 async function fetchTags(): Promise<Tag[]> {
     try {
-        const res = await fetch(`${API_URL}/api/tags`, { next: { revalidate: 300 } });
+        const res = await fetch(`${API_URL}/api/tags`, { cache: 'no-store' });
         if (!res.ok) return [];
         return (await res.json()).tags ?? [];
     } catch { return []; }

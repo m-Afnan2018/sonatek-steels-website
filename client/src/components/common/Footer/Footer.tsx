@@ -9,7 +9,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
 async function fetchProducts() {
     try {
-        const res = await fetch(`${API_URL}/api/products`, { next: { revalidate: 3600 } });
+        const res = await fetch(`${API_URL}/api/products`, { cache: 'no-store' });
         if (!res.ok) return [];
         const data = await res.json();
         return data.products || [];
@@ -21,7 +21,7 @@ async function fetchProducts() {
 
 async function fetchFooterSettings(): Promise<FooterSettings> {
     try {
-        const res = await fetch(`${API_URL}/api/footer`, { next: { revalidate: 3600 } });
+        const res = await fetch(`${API_URL}/api/footer`, { cache: 'no-store' });
         if (!res.ok) return DEFAULT_FOOTER;
         const data = await res.json();
         return data.footer ?? DEFAULT_FOOTER;

@@ -7,7 +7,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
 async function fetchProducts() {
     try {
-        const res = await fetch(`${API_URL}/api/products`, { next: { revalidate: 60 } });
+        const res = await fetch(`${API_URL}/api/products`, { cache: 'no-store' });
         if (!res.ok) return [];
         const data = await res.json();
         return data.products || [];
