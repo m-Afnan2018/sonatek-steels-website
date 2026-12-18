@@ -45,6 +45,7 @@ export type FieldType =
     | 'text' | 'textarea' | 'richtext'
     | 'image' | 'video' | 'icon'
     | 'number' | 'boolean' | 'select'
+    | 'color'      // hex colour with brand swatches
     | 'link'       // single optional { label, href } sub-object
     | 'anchor-ref' // select populated from sibling blocks' anchorId, only valid inside a list itemSchema
     | 'list';      // repeatable array of rows shaped by itemSchema

@@ -114,3 +114,7 @@
 .editorScroll :global(.ProseMirror th) { background: #f3f4f6; font-weight: 700; text-align: left; }
 .editorScroll :global(.ProseMirror th p), .editorScroll :global(.ProseMirror td p) { margin: 0; }
 .editorScroll :global(.ProseMirror .selectedCell)::after { content: ''; position: absolute; inset: 0; background: rgba(47, 99, 196, 0.15); pointer-events: none; }
+
+/* Brand colour swatches in the toolbar */
+.colorChip { width: 16px; height: 16px; border-radius: 4px; border: 1px solid rgba(0, 0, 0, 0.35); display: block; }
+.colorChipNone { background: linear-gradient(to top right, transparent calc(50% - 1px), #d33 calc(50% - 1px), #d33 calc(50% + 1px), transparent calc(50% + 1px)), #fff; }

@@ -3,10 +3,14 @@
 import { useEffect, useState } from 'react';
 import { adminApi } from '@/lib/adminApi';
 import ListField from '@/components/admin/ListField';
+import BlockFieldForm from '@/components/admin/BlockFieldForm';
 import {
     DEFAULT_FOOTER, COLUMN_ITEM_SCHEMA, LEGAL_LINK_ITEM_SCHEMA, SOCIAL_LINK_ITEM_SCHEMA,
-    type FooterSettings,
+    APPEARANCE_SCHEMA, BRAND_SCHEMA, PRODUCTS_COLUMN_SCHEMA, CONTACT_SCHEMA, BOTTOM_BAR_SCHEMA,
+    mergeFooter, type FooterSettings,
 } from '@/lib/footerSchema';
+
+type DesignGroup = 'appearance' | 'brand' | 'productsColumn' | 'contact' | 'bottomBar';
 import styles from '../blogs/blogs.module.css';
 import pageStyles from './footer.module.css';
 
@@ -19,10 +23,14 @@ export default function FooterSettingsPage() {
 
     useEffect(() => {
         adminApi.get('/footer')
-            .then((r) => { if (r.data.footer) setForm(r.data.footer); })
+            .then((r) => setForm(mergeFooter(r.data.footer)))
             .catch(() => {})
             .finally(() => setLoading(false));
     }, []);
+
+    function setGroup<K extends DesignGroup>(key: K) {
+        return (data: Record<string, any>) => setForm((p) => ({ ...p, [key]: data as FooterSettings[K] }));
+    }
 
     async function handleSave() {
         setSaving(true); setError(''); setSuccess('');
@@ -50,10 +58,28 @@ export default function FooterSettingsPage() {
             </div>
 
             <div className={styles.section}>
+                <div className={styles.sectionTitle}>Appearance</div>
+                <span className={styles.formHint}>
+                    Upload a background image (e.g. steel coils / warehouse artwork) and choose how much of the
+                    background colour sits over it. With no image, the background colour is used on its own.
+                </span>
+                <div style={{ marginTop: 16 }}>
+                    <BlockFieldForm fields={APPEARANCE_SCHEMA} data={form.appearance as unknown as Record<string, any>} onChange={setGroup('appearance')} />
+                </div>
+            </div>
+
+            <div className={styles.section}>
+                <div className={styles.sectionTitle}>Logo &amp; Tagline</div>
+                <div style={{ marginTop: 4 }}>
+                    <BlockFieldForm fields={BRAND_SCHEMA} data={form.brand as unknown as Record<string, any>} onChange={setGroup('brand')} />
+                </div>
+            </div>
+
+            <div className={styles.section}>
                 <div className={styles.sectionTitle}>Link Columns</div>
                 <span className={styles.formHint}>
-                    Each column becomes one link group in the footer. A &quot;Products&quot; column is always
-                    added automatically between these and shows your live product catalog — it isn&apos;t edited here.
+                    Each column becomes one link group in the footer (e.g. Solutions, Sonatek, Policy).
+                    The Products and Contact columns have their own sections below.
                 </span>
                 <div style={{ marginTop: 12 }}>
                     <ListField
@@ -65,8 +91,31 @@ export default function FooterSettingsPage() {
             </div>
 
             <div className={styles.section}>
+                <div className={styles.sectionTitle}>Products Column</div>
+                <span className={styles.formHint}>Lists your live products automatically.</span>
+                <div style={{ marginTop: 16 }}>
+                    <BlockFieldForm fields={PRODUCTS_COLUMN_SCHEMA} data={form.productsColumn as unknown as Record<string, any>} onChange={setGroup('productsColumn')} />
+                </div>
+            </div>
+
+            <div className={styles.section}>
+                <div className={styles.sectionTitle}>Contact Column</div>
+                <span className={styles.formHint}>Always shown as the last column, each line with a round icon.</span>
+                <div style={{ marginTop: 16 }}>
+                    <BlockFieldForm fields={CONTACT_SCHEMA} data={form.contact as unknown as Record<string, any>} onChange={setGroup('contact')} />
+                </div>
+            </div>
+
+            <div className={styles.section}>
+                <div className={styles.sectionTitle}>Bottom Bar</div>
+                <div style={{ marginTop: 4 }}>
+                    <BlockFieldForm fields={BOTTOM_BAR_SCHEMA} data={form.bottomBar as unknown as Record<string, any>} onChange={setGroup('bottomBar')} />
+                </div>
+            </div>
+
+            <div className={styles.section}>
                 <div className={styles.sectionTitle}>Legal Links</div>
-                <span className={styles.formHint}>Shown in the bottom bar, separated by pipes.</span>
+                <span className={styles.formHint}>Shown in the bottom bar after the copyright, separated by pipes.</span>
                 <div style={{ marginTop: 12 }}>
                     <ListField
                         itemSchema={LEGAL_LINK_ITEM_SCHEMA}
@@ -78,7 +127,7 @@ export default function FooterSettingsPage() {
 
             <div className={styles.section}>
                 <div className={styles.sectionTitle}>Social Links</div>
-                <span className={styles.formHint}>Leave the URL empty to hide an icon.</span>
+                <span className={styles.formHint}>Used under the tagline and in the bottom bar. Leave the URL empty to hide an icon.</span>
                 <div style={{ marginTop: 12 }}>
                     <ListField
                         itemSchema={SOCIAL_LINK_ITEM_SCHEMA}

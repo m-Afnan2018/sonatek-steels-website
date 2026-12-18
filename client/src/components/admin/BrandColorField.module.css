@@ -1,0 +1,6 @@
+.swatches { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.swatch { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px 0 6px; border-radius: 8px; border: 1px solid var(--a-border); background: var(--a-bg-input); color: var(--a-text-secondary); font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.swatch:hover { border-color: var(--a-accent); }
+.swatchActive { border-color: var(--a-accent); box-shadow: 0 0 0 2px var(--a-accent-glow); color: var(--a-text); }
+.chip { width: 24px; height: 24px; border-radius: 5px; border: 1px solid rgba(0, 0, 0, 0.25); flex-shrink: 0; display: inline-block; }
+.hexInput { width: 120px !important; text-transform: uppercase; }

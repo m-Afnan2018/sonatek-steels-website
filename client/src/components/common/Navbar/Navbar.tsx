@@ -130,6 +130,9 @@ export default function Navbar({ initialSettings, initialProducts }: NavbarProps
   const settings: NavbarSettings = initialSettings ?? DEFAULT_NAVBAR;
   const [hoveredLink, setHoveredLink] = useState<{ label: string; href: string; previewImg?: string; previewCta?: string } | null>(null);
   const [isPhoneMenuOpen, setIsPhoneMenuOpen] = useState(false);
+  // At the very top the navbar sits flush and transparent over the hero;
+  // once the page scrolls it floats as a rounded "pill".
+  const [isScrolled, setIsScrolled] = useState(false);
   const phoneWrapperRef = useRef<HTMLDivElement>(null);
 
   const getNavData = () => {
@@ -175,6 +178,22 @@ export default function Navbar({ initialSettings, initialProducts }: NavbarProps
   };
 
   const navRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const onScroll = () => {
+      const scrolled = window.scrollY > 24;
+      setIsScrolled(scrolled);
+      // Lets other fixed/sticky bars (mega menu, StickyNav) sit under the pill.
+      root.toggleAttribute('data-nav-scrolled', scrolled);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      root.removeAttribute('data-nav-scrolled');
+    };
+  }, []);
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth <= 1024);
@@ -303,7 +322,13 @@ export default function Navbar({ initialSettings, initialProducts }: NavbarProps
 
   return (
     <div ref={navRef}>
-      <nav className={styles.navbar}>
+      <nav
+        className={[
+          styles.navbar,
+          isScrolled ? styles.navbarPill : '',
+          !isScrolled && (activeMenu || isMobileMenuOpen) ? styles.navbarSolid : '',
+        ].filter(Boolean).join(' ')}
+      >
         <div className={styles.navContainer}>
           {/* Logo */}
           <div className={styles.logo}>

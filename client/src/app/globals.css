@@ -1,8 +1,12 @@
 :root {
-  --brand-blue: #021450;
-  --brand-blue-dark: #021450;
+  /* Defaults — the public layout overrides these from Admin → Theme. */
+  --brand-blue: #061954;
+  --brand-blue-dark: #061954;
   --brand-blue-light: #e6efff;
-  --brand-blue-accent: #021450;
+  --brand-blue-accent: #061954;
+  --site-text: #ffffff;
+  --font-heading: var(--font-pilat-wide), "Barlow", sans-serif;
+  --font-body: var(--font-pilat-narrow), "Barlow", sans-serif;
 }
 
 *,
@@ -17,10 +21,23 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Bottom edge of the fixed navbar. When scrolled it floats as a pill, so the
+   mega menu, mobile menu and page StickyNav move down to sit under it.
+   (Navbar.tsx toggles data-nav-scrolled on <html>.) */
+html[data-nav-scrolled] {
+  --nav-bottom: 80px;
+}
+
+@media (max-width: 640px) {
+  html[data-nav-scrolled] {
+    --nav-bottom: 76px;
+  }
+}
+
 body {
   background: #060c1a;
-  font-family: var(--font-pilat-narrow), "Barlow", sans-serif;
-  color: #ffffff;
+  font-family: var(--font-body);
+  color: var(--site-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
@@ -41,7 +58,7 @@ h6,
 .heading,
 [class*="Heading"],
 [class*="heading"] {
-  font-family: var(--font-pilat-wide), "Barlow", sans-serif !important;
+  font-family: var(--font-heading) !important;
 }
 
 p,
@@ -53,7 +70,7 @@ div,
 .sub,
 [class*="Sub"],
 [class*="sub"] {
-  font-family: var(--font-pilat-narrow), "Barlow", sans-serif;
+  font-family: var(--font-body);
 }
 
 a {

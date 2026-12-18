@@ -4,6 +4,13 @@ export interface IFooter extends Document {
     columns: Record<string, unknown>[];
     legalLinks: Record<string, unknown>[];
     socialLinks: Record<string, unknown>[];
+    // Design settings (Admin → Footer). Left empty here on purpose: the
+    // client fills anything missing from DEFAULT_FOOTER in footerSchema.ts.
+    appearance?: Record<string, unknown>;
+    brand?: Record<string, unknown>;
+    productsColumn?: Record<string, unknown>;
+    contact?: Record<string, unknown>;
+    bottomBar?: Record<string, unknown>;
 }
 
 const DEFAULT_COLUMNS = [
@@ -34,15 +41,6 @@ const DEFAULT_COLUMNS = [
             { label: 'Return Policy', href: '#' },
         ],
     },
-    {
-        heading: 'Support',
-        links: [
-            { label: 'Vijay Jain (Owner): +91 84470 83022', href: 'tel:+918447083022' },
-            { label: 'Rajesh (Sales, Delhi): +91 90154 16940', href: 'tel:+919015416940' },
-            { label: 'sonateksteels@gmail.com', href: 'mailto:sonateksteels@gmail.com' },
-            { label: 'X-7, Loha Mandi, Naraina, New Delhi - 110028', href: 'https://www.google.com/maps/search/?api=1&query=Sonatek+Steels+X-7+Loha+Mandi+Naraina+New+Delhi+110028' },
-        ],
-    },
 ];
 
 const DEFAULT_LEGAL_LINKS = [
@@ -63,6 +61,11 @@ const FooterSchema = new Schema<IFooter>(
         columns:     { type: Schema.Types.Mixed, default: DEFAULT_COLUMNS },
         legalLinks:  { type: Schema.Types.Mixed, default: DEFAULT_LEGAL_LINKS },
         socialLinks: { type: Schema.Types.Mixed, default: DEFAULT_SOCIAL_LINKS },
+        appearance:     { type: Schema.Types.Mixed },
+        brand:          { type: Schema.Types.Mixed },
+        productsColumn: { type: Schema.Types.Mixed },
+        contact:        { type: Schema.Types.Mixed },
+        bottomBar:      { type: Schema.Types.Mixed },
     },
     { timestamps: true },
 );

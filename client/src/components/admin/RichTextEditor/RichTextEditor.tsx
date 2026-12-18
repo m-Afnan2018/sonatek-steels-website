@@ -9,11 +9,12 @@ import TiptapImage from '@tiptap/extension-image';
 import Highlight from '@tiptap/extension-highlight';
 import Placeholder from '@tiptap/extension-placeholder';
 import Color from '@tiptap/extension-color';
-import { TextStyle } from '@tiptap/extension-text-style';
+import { TextStyle, FontFamily } from '@tiptap/extension-text-style';
 import { TableKit } from '@tiptap/extension-table';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { adminApi } from '@/lib/adminApi';
 import styles from './RichTextEditor.module.css';
+import { BRAND_COLORS, BRAND_FONTS } from '@/lib/brandTheme';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
@@ -64,6 +65,7 @@ export default function RichTextEditor({ value, onChange, placeholder }: Props) 
             Placeholder.configure({ placeholder: placeholder ?? 'Start writing your blog post…' }),
             Color,
             TextStyle,
+            FontFamily,
             TableKit.configure({ table: { resizable: false } }),
         ],
         content: value || '',
@@ -87,6 +89,17 @@ export default function RichTextEditor({ value, onChange, placeholder }: Props) 
 
     if (!editor) return null;
     const ed = editor; // narrowed const — TypeScript won't complain inside closures
+
+    const currentFontKey = () => {
+        const ff = String(ed.getAttributes('textStyle').fontFamily ?? '');
+        return BRAND_FONTS.find((f) => ff.includes(f.key))?.key ?? '';
+    };
+    // Colours read back from saved HTML come through as rgb(...) — normalise to hex.
+    const currentColor = () => {
+        const c = String(ed.getAttributes('textStyle').color ?? '').trim().toLowerCase();
+        const m = c.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+        return m ? '#' + m.slice(1, 4).map((n) => Number(n).toString(16).padStart(2, '0')).join('') : c;
+    };
 
     const words = ed.getText().trim().split(/\s+/).filter(Boolean).length;
     const chars = ed.getText().length;
@@ -167,6 +180,34 @@ export default function RichTextEditor({ value, onChange, placeholder }: Props) 
                         <option value="h2">Heading 2</option>
                         <option value="h3">Heading 3</option>
                     </select>
+
+                    <div className={styles.divider} />
+                    {/* Brand font + colour for the selected text */}
+                    <div className={styles.toolbarGroup}>
+                        <select
+                            className={styles.headingSelect}
+                            title="Font"
+                            value={currentFontKey()}
+                            onChange={(e) => {
+                                const font = BRAND_FONTS.find((f) => f.key === e.target.value);
+                                if (font) ed.chain().focus().setFontFamily(font.css).run();
+                                else ed.chain().focus().unsetFontFamily().run();
+                            }}
+                        >
+                            <option value="">Default font</option>
+                            {BRAND_FONTS.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
+                        </select>
+                        {BRAND_COLORS.map((c) => (
+                            <Btn key={c.value} title={`Text colour: ${c.label} (${c.value})`}
+                                active={currentColor() === c.value.toLowerCase()}
+                                onClick={() => ed.chain().focus().setColor(c.value).run()}>
+                                <span className={styles.colorChip} style={{ background: c.value }} />
+                            </Btn>
+                        ))}
+                        <Btn title="Remove text colour" disabled={!currentColor()} onClick={() => ed.chain().focus().unsetColor().run()}>
+                            <span className={`${styles.colorChip} ${styles.colorChipNone}`} />
+                        </Btn>
+                    </div>
 
                     <div className={styles.divider} />
                     <div className={styles.toolbarGroup}>

@@ -15,6 +15,7 @@ import mediaRoutes from './routes/media.routes';
 import pageRoutes from './routes/page.routes';
 import navbarRoutes from './routes/navbar.routes';
 import footerRoutes from './routes/footer.routes';
+import themeRoutes from './routes/theme.routes';
 
 dotenv.config();
 
@@ -50,6 +51,7 @@ app.use('/api/media',         mediaRoutes);
 app.use('/api/pages',         pageRoutes);
 app.use('/api/navbar',        navbarRoutes);
 app.use('/api/footer',        footerRoutes);
+app.use('/api/theme',         themeRoutes);
 
 connectDB()
   .then(() => {

@@ -1,6 +1,7 @@
 .stickyWrapper {
   position: sticky;
-  top: 60px;
+  top: var(--nav-bottom, 60px);
+  transition: top 0.35s ease;
   z-index: 100;
   width: 100%;
 }

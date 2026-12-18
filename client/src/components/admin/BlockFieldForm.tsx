@@ -5,6 +5,7 @@ import type { BlockFieldSchema } from '@/lib/blockRegistry';
 import MediaPicker from '@/components/admin/MediaPicker/MediaPicker';
 import RichTextEditor from '@/components/admin/RichTextEditor/RichTextEditor';
 import ListField from '@/components/admin/ListField';
+import BrandColorField from '@/components/admin/BrandColorField';
 import styles from '@/app/admin/(protected)/blogs/blogs.module.css';
 
 export interface AnchorOption { id: string; label: string; }
@@ -80,6 +81,10 @@ export default function BlockFieldForm({ fields, data, onChange, siblingAnchors 
                                 />
                                 <span style={{ fontSize: 12.5, color: 'var(--a-text-muted)' }}>{value ? 'On' : 'Off'}</span>
                             </label>
+                        )}
+
+                        {field.type === 'color' && (
+                            <BrandColorField label={field.label} value={value ?? ''} onChange={(v) => set(field.key, v)} />
                         )}
 
                         {field.type === 'select' && (

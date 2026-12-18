@@ -6,6 +6,7 @@
 // `cache: 'no-store'` means an admin edit shows up on the very next refresh
 // (no 60s/1h stale window from ISR).
 import type { NavbarSettings } from '@/lib/navbarSchema';
+import type { ThemeSettings } from '@/lib/brandTheme';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
@@ -64,4 +65,9 @@ export async function fetchLatestNews(): Promise<LatestNewsItem[] | null> {
 export async function fetchLeaders(): Promise<any[] | null> {
     const data = await getJson<{ leaders?: any[] }>('/leadership');
     return data?.leaders?.length ? data.leaders : null;
+}
+
+export async function fetchTheme(): Promise<Partial<ThemeSettings> | null> {
+    const data = await getJson<{ theme?: Partial<ThemeSettings> }>('/theme');
+    return data?.theme ?? null;
 }
