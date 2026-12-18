@@ -2,9 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./GlobalNetwork.module.css";
+import { resolveVideoMedia } from "@/lib/videoMedia";
+
+const DEFAULT_VIDEO = "https://www.pexels.com/download/video/8829606";
+const DEFAULT_POSTER = "https://images.unsplash.com/photo-1487088678257-3a541e6e3922?w=1200&q=80";
 
 interface GlobalNetworkProps {
     videoUrl?: string;
+    /** Fallback image shown until the video's first frame loads. */
+    posterUrl?: string;
     label?: string;
     headline?: string;
     sub?: string;
@@ -13,7 +19,8 @@ interface GlobalNetworkProps {
 }
 
 export default function GlobalNetwork({
-    videoUrl = 'https://www.pexels.com/download/video/8829606',
+    videoUrl,
+    posterUrl,
     label = 'Our Distribution Network',
     headline = 'Strong Presence Across\nNorthern India',
     sub = 'Our extensive network means fewer handovers, faster local delivery, and tailored solutions delivered through a single trusted partner.',
@@ -24,6 +31,7 @@ export default function GlobalNetwork({
     const sectionRef = useRef<HTMLDivElement>(null);
     const videoWrapRef = useRef<HTMLDivElement>(null);
     const videoRef = useRef<HTMLVideoElement>(null);
+    const { video, poster } = resolveVideoMedia(videoUrl, posterUrl, { video: DEFAULT_VIDEO, poster: DEFAULT_POSTER });
     const [scale, setScale] = useState(0.88);
     const rafRef = useRef<number | null>(null);
     const [isPlaying, setIsPlaying] = useState(true);
@@ -174,12 +182,13 @@ export default function GlobalNetwork({
                             muted
                             loop
                             playsInline
-                            poster="https://images.unsplash.com/photo-1487088678257-3a541e6e3922?w=1200&q=80"
+                            preload="auto"
+                            poster={poster}
                             aria-label="Global network video"
                             onTimeUpdate={handleTimeUpdate}
                         >
                             <source
-                                src={videoUrl}
+                                src={video}
                                 type="video/mp4"
                             />
                         </video>

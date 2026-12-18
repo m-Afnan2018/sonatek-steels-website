@@ -2,19 +2,26 @@
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./VideoTeaserSection.module.css";
+import { resolveVideoMedia } from "@/lib/videoMedia";
+
+const DEFAULT_VIDEO = "https://cdn.pixabay.com/video/2025/09/22/305657_large.mp4";
+const DEFAULT_POSTER = "https://images.unsplash.com/photo-1487088678257-3a541e6e3922?w=1200&q=80";
 
 interface VideoTeaserSectionProps {
   label?: string;
   title?: string;
   description?: string;
   videoUrl?: string;
+  /** Fallback image shown until the video's first frame loads. */
+  posterUrl?: string;
 }
 
-export default function VideoTeaserSection({ videoUrl = 'https://cdn.pixabay.com/video/2025/09/22/305657_large.mp4',
+export default function VideoTeaserSection({ videoUrl, posterUrl,
 label, title, description }: VideoTeaserSectionProps) {
     const sectionRef = useRef<HTMLDivElement>(null);
     const videoWrapRef = useRef<HTMLDivElement>(null);
     const videoRef = useRef<HTMLVideoElement>(null);
+    const { video, poster } = resolveVideoMedia(videoUrl, posterUrl, { video: DEFAULT_VIDEO, poster: DEFAULT_POSTER });
     const [scale, setScale] = useState(0.88);
     const rafRef = useRef<number | null>(null);
 
@@ -92,11 +99,12 @@ label, title, description }: VideoTeaserSectionProps) {
                             muted
                             loop
                             playsInline
-                            poster="https://images.unsplash.com/photo-1487088678257-3a541e6e3922?w=1200&q=80"
+                            preload="auto"
+                            poster={poster}
                             aria-label="Global network video"
                         >
                             <source
-                                src={videoUrl}
+                                src={video}
                                 type="video/mp4"
                             />
                         </video>
